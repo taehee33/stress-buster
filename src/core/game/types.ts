@@ -1,6 +1,13 @@
 export type StageId = "office" | "classroom";
 
-export type WeaponId = "punch" | "laser" | "chair" | "fugun" | "chainsaw" | "termites";
+export type WeaponId =
+  | "punch"
+  | "laser"
+  | "chair"
+  | "fugun"
+  | "chainsaw"
+  | "termites"
+  | "rpg";
 
 export type BodyPartId =
   | "head"
@@ -34,12 +41,33 @@ export type FingerShot = {
   velocity: Vec3;
 };
 
+export type HammerShot = {
+  id: number;
+  position: Vec3;
+  velocity: Vec3;
+};
+
+export type RocketShot = {
+  id: number;
+  position: Vec3;
+  velocity: Vec3;
+};
+
 export type TermiteBug = {
   id: number;
   position: Vec3;
   targetPartId: BodyPartId;
   speed: number;
   seed: number;
+};
+
+export type ImpactSprite = {
+  id: number;
+  image: string;
+  position: Vec3;
+  createdAt: number;
+  size: number;
+  label?: string;
 };
 
 export type WeaponDefinition = {
@@ -190,4 +218,5 @@ export const WEAPONS: WeaponDefinition[] = [
   { id: "fugun", label: "F-U Gun", hotkey: "4", tone: "impact" },
   { id: "chainsaw", label: "Chainsaw", hotkey: "5", tone: "saw" },
   { id: "termites", label: "Termites", hotkey: "6", tone: "gnaw" },
+  { id: "rpg", label: "RPG-7", hotkey: "7", tone: "explosion" },
 ];

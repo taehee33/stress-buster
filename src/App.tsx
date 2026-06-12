@@ -9,6 +9,8 @@ import { useWeaponActions } from "./core/weapons/useWeaponActions";
 import { Mannequin } from "./entities/destructible/Mannequin";
 import { ChairProjectile } from "./entities/projectiles/ChairProjectile";
 import { FingerProjectile } from "./entities/projectiles/FingerProjectile";
+import { HammerProjectile } from "./entities/projectiles/HammerProjectile";
+import { RocketProjectile } from "./entities/projectiles/RocketProjectile";
 import { TermiteBugGroup } from "./entities/projectiles/TermiteBugGroup";
 import { CombatVfx } from "./entities/effects/CombatVfx";
 import { StageEnvironment } from "./stages/StageEnvironment";
@@ -43,7 +45,9 @@ function InteractionPlane() {
 function GameScene() {
   const stage = useGameStore((state) => state.stage);
   const chairs = useGameStore((state) => state.chairs);
+  const hammers = useGameStore((state) => state.hammers);
   const fingers = useGameStore((state) => state.fingers);
+  const rockets = useGameStore((state) => state.rockets);
   const cameraOffsetX = useGameStore((state) => state.cameraOffsetX);
   const { camera } = useThree();
 
@@ -72,8 +76,14 @@ function GameScene() {
         {chairs.map((chair) => (
           <ChairProjectile key={chair.id} chair={chair} />
         ))}
+        {hammers.map((hammer) => (
+          <HammerProjectile key={hammer.id} hammer={hammer} />
+        ))}
         {fingers.map((finger) => (
           <FingerProjectile key={finger.id} finger={finger} />
+        ))}
+        {rockets.map((rocket) => (
+          <RocketProjectile key={rocket.id} rocket={rocket} />
         ))}
         <TermiteBugGroup />
         <CombatVfx />

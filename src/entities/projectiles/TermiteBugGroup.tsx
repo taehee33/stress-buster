@@ -88,6 +88,15 @@ function SingleBug({ bug }: SingleBugProps) {
         <boxGeometry args={[1, 1, 1]} />
         <meshBasicMaterial color="#fff0d0" />
       </mesh>
+      {/* Antennae */}
+      <mesh position={[-0.046, 0.066, 0.15]} rotation={[0.18, 0.28, 0.45]}>
+        <boxGeometry args={[0.012, 0.012, 0.09]} />
+        <meshBasicMaterial color="#2c1a12" />
+      </mesh>
+      <mesh position={[0.046, 0.066, 0.15]} rotation={[0.18, -0.28, -0.45]}>
+        <boxGeometry args={[0.012, 0.012, 0.09]} />
+        <meshBasicMaterial color="#2c1a12" />
+      </mesh>
       {/* Termite Body */}
       <mesh position={[0, 0.02, -0.02]} castShadow>
         <boxGeometry args={[0.08, 0.05, 0.13]} />
@@ -97,6 +106,27 @@ function SingleBug({ bug }: SingleBugProps) {
       <mesh position={[0, 0.035, -0.12]} castShadow>
         <boxGeometry args={[0.09, 0.07, 0.11]} />
         <meshStandardMaterial color="#a06a38" flatShading roughness={0.78} />
+      </mesh>
+      {/* Legs */}
+      {[-0.05, 0, 0.05].map((z, index) => (
+        <group key={z}>
+          <mesh position={[-0.065, 0.005, z]} rotation={[0, 0, 0.55 + index * 0.12]}>
+            <boxGeometry args={[0.08, 0.012, 0.012]} />
+            <meshBasicMaterial color="#2c1a12" />
+          </mesh>
+          <mesh position={[0.065, 0.005, z]} rotation={[0, 0, -0.55 - index * 0.12]}>
+            <boxGeometry args={[0.08, 0.012, 0.012]} />
+            <meshBasicMaterial color="#2c1a12" />
+          </mesh>
+        </group>
+      ))}
+      <mesh position={[-0.18, 0.03, -0.18]} rotation={[0, 0, 0.22]}>
+        <boxGeometry args={[0.11, 0.03, 0.03]} />
+        <meshBasicMaterial color="#fff2d4" transparent opacity={0.56} />
+      </mesh>
+      <mesh position={[-0.24, 0.05, -0.08]} rotation={[0, 0, -0.18]}>
+        <boxGeometry args={[0.08, 0.025, 0.025]} />
+        <meshBasicMaterial color="#fff2d4" transparent opacity={0.42} />
       </mesh>
     </group>
   );

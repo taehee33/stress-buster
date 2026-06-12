@@ -2,6 +2,7 @@ import { useFrame } from "@react-three/fiber";
 import { CollisionEnterPayload, RapierRigidBody, RigidBody } from "@react-three/rapier";
 import { useEffect, useRef } from "react";
 import { Group } from "three";
+import { Edges } from "@react-three/drei";
 import { handleProjectileCollision } from "../../core/weapons/projectileHits";
 import { ChairShot } from "../../core/game/types";
 import { useGameStore } from "../../core/game/useGameStore";
@@ -58,13 +59,28 @@ export function ChairProjectile({ chair }: ChairProjectileProps) {
       onCollisionEnter={handleCollision}
     >
       <group ref={model} scale={0.52}>
+        <mesh position={[-0.62, 0.08, 0]} rotation={[0, 0, -0.2]}>
+          <boxGeometry args={[0.42, 0.05, 0.05]} />
+          <meshBasicMaterial color="#ffe0a3" transparent opacity={0.7} />
+        </mesh>
+        <mesh position={[-0.72, -0.12, 0]} rotation={[0, 0, 0.28]}>
+          <boxGeometry args={[0.34, 0.045, 0.045]} />
+          <meshBasicMaterial color="#ffd55f" transparent opacity={0.62} />
+        </mesh>
         <mesh castShadow receiveShadow position={[0, 0, 0]}>
           <boxGeometry args={[0.72, 0.14, 0.68]} />
           <meshStandardMaterial color="#f0a03c" flatShading roughness={0.68} />
+          <Edges color="#111827" threshold={10} scale={1.01} />
         </mesh>
         <mesh castShadow receiveShadow position={[0, 0.42, -0.28]}>
           <boxGeometry args={[0.72, 0.72, 0.12]} />
           <meshStandardMaterial color="#e06d45" flatShading roughness={0.72} />
+          <Edges color="#111827" threshold={10} scale={1.01} />
+        </mesh>
+        <mesh castShadow receiveShadow position={[0, 0.42, -0.36]}>
+          <boxGeometry args={[0.5, 0.38, 0.06]} />
+          <meshStandardMaterial color="#f6c06e" flatShading roughness={0.72} />
+          <Edges color="#111827" threshold={10} scale={1.01} />
         </mesh>
         {[-1, 1].map((x) =>
           [-1, 1].map((z) => (
@@ -76,6 +92,7 @@ export function ChairProjectile({ chair }: ChairProjectileProps) {
             >
               <boxGeometry args={[0.08, 0.62, 0.08]} />
               <meshStandardMaterial color="#7f5b45" flatShading />
+              <Edges color="#111827" threshold={10} scale={1.01} />
             </mesh>
           )),
         )}

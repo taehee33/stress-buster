@@ -13,7 +13,7 @@ import {
   Wrench,
   Zap,
 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { CSSProperties, useEffect, useRef, useState } from "react";
 import {
   BODY_PART_IDS,
   BodyPartId,
@@ -24,78 +24,8 @@ import {
 } from "../../core/game/types";
 import { playSound } from "../../core/game/soundEffects";
 import { useGameStore } from "../../core/game/useGameStore";
+import { weaponData, weapons } from "../../data/weapons";
 import { CustomizePanel } from "../menus/CustomizePanel";
-
-type PlayableTool = {
-  kind: "playable";
-  id: WeaponId;
-  title: string;
-  desc: string;
-  hotkey: string;
-  Icon: typeof Hammer;
-};
-
-type LockedTool = {
-  kind: "locked";
-  title: string;
-  desc: string;
-  Icon: typeof Hammer;
-};
-
-const playableTools: PlayableTool[] = [
-  {
-    kind: "playable",
-    id: "punch",
-    title: "HAMMER",
-    desc: "plastic impact",
-    hotkey: "1",
-    Icon: Hammer,
-  },
-  {
-    kind: "playable",
-    id: "laser",
-    title: "LASER",
-    desc: "drag to slice",
-    hotkey: "2",
-    Icon: Zap,
-  },
-  {
-    kind: "playable",
-    id: "chair",
-    title: "CHAIR TOSS",
-    desc: "throw physics",
-    hotkey: "3",
-    Icon: Armchair,
-  },
-  {
-    kind: "playable",
-    id: "fugun",
-    title: "F-U GUN",
-    desc: "middle finger",
-    hotkey: "4",
-    Icon: Crosshair,
-  },
-  {
-    kind: "playable",
-    id: "chainsaw",
-    title: "CHAINSAW",
-    desc: "rapid drag slice",
-    hotkey: "5",
-    Icon: Wrench,
-  },
-  {
-    kind: "playable",
-    id: "termites",
-    title: "TERMITES",
-    desc: "chewing bug swarm",
-    hotkey: "6",
-    Icon: Bug,
-  },
-];
-
-const lockedTools: LockedTool[] = [
-  { kind: "locked", title: "RPG-7", desc: "explosive gag", Icon: Crosshair },
-];
 
 const stageIcons: Record<StageId, typeof Building2> = {
   office: Building2,
@@ -107,8 +37,6 @@ const stageLabel: Record<StageId, string> = {
   classroom: "CLASSROOM",
 };
 
-const toolCards: Array<PlayableTool | LockedTool> = [...playableTools, ...lockedTools];
-
 const weaponIcons: Record<WeaponId, typeof Hammer> = {
   punch: Hammer,
   laser: Zap,
@@ -116,6 +44,7 @@ const weaponIcons: Record<WeaponId, typeof Hammer> = {
   fugun: Crosshair,
   chainsaw: Wrench,
   termites: Bug,
+  rpg: Crosshair,
 };
 
 const bodyPartLabels: Record<BodyPartId, string> = {
@@ -127,38 +56,52 @@ const bodyPartLabels: Record<BodyPartId, string> = {
   rightLeg: "R LEG",
 };
 
-const weaponViewLabels: Record<WeaponId, string> = {
-  punch: "HAMMER",
-  laser: "LASER",
-  chair: "CHAIR",
-  fugun: "F-U GUN",
-  chainsaw: "CHAINSAW",
-  termites: "TERMITES",
-};
-
 function WeaponViewport({
   weapon,
   fireToken,
   isAiming,
+  aimScreenPosition,
 }: {
   weapon: WeaponId;
   fireToken: number;
   isAiming: boolean;
+  aimScreenPosition: { x: number; y: number } | null;
 }) {
+  const currentWeapon = weaponData[weapon];
+  const hasWeaponImage = Boolean(currentWeapon.image);
+  const weaponStyle = currentWeapon.projectileImage
+    ? ({
+        "--projectile-image": `url(${currentWeapon.projectileImage})`,
+      } as CSSProperties)
+    : undefined;
+  const reticleStyle = aimScreenPosition
+    ? {
+        left: `${aimScreenPosition.x}px`,
+        top: `${aimScreenPosition.y}px`,
+      }
+    : undefined;
+
   return (
     <div className={`weapon-viewport ${isAiming ? "is-aiming" : ""}`} aria-hidden="true">
-      <div className="reticle">
+      <div className="reticle" style={reticleStyle}>
         <span />
         <span />
         <span />
         <span />
       </div>
-      <div className={`fps-weapon fps-weapon-${weapon}`}>
+      <div
+        className={`fps-weapon fps-weapon-${weapon} ${hasWeaponImage ? "has-image" : ""}`}
+        style={weaponStyle}
+      >
         <span className="weapon-shadow" />
+        {currentWeapon.image ? (
+          <img className="fps-weapon-image" src={currentWeapon.image} alt="" draggable={false} />
+        ) : null}
         {fireToken > 0 ? (
           <>
             <span key={`tracer-${fireToken}`} className="weapon-fire-tracer" />
             <span key={`flash-${fireToken}`} className="weapon-fire-flash" />
+            <span key={`burst-${fireToken}`} className="weapon-fire-burst" />
           </>
         ) : null}
         <span className="weapon-body" />
@@ -169,7 +112,7 @@ function WeaponViewport({
         <span className="weapon-trigger" />
         <span className="weapon-detail weapon-detail-a" />
         <span className="weapon-detail weapon-detail-b" />
-        <span className="weapon-label">{weaponViewLabels[weapon]}</span>
+        <span className="weapon-label">{currentWeapon.shortLabel}</span>
       </div>
     </div>
   );
@@ -180,6 +123,7 @@ export function Hud() {
   const stage = useGameStore((state) => state.stage);
   const weapon = useGameStore((state) => state.weapon);
   const isAiming = useGameStore((state) => state.isAiming);
+  const aimScreenPosition = useGameStore((state) => state.aimScreenPosition);
   const damage = useGameStore((state) => state.damage);
   const fireToken = useGameStore((state) => state.fireToken);
   const focusedPartId = useGameStore((state) => state.focusedPartId);
@@ -218,7 +162,12 @@ export function Hud() {
   return (
     <div className="pointer-events-none absolute inset-0 z-10 text-slate-900">
       <CustomizePanel open={customizeOpen} onClose={() => setCustomizeOpen(false)} />
-      <WeaponViewport weapon={weapon} fireToken={fireToken} isAiming={isAiming} />
+      <WeaponViewport
+        weapon={weapon}
+        fireToken={fireToken}
+        isAiming={isAiming}
+        aimScreenPosition={aimScreenPosition}
+      />
       {completionPulse ? <div className="screen-complete-flash" aria-hidden="true" /> : null}
       {isComplete && !completionDismissed ? (
         <div className="completion-overlay pointer-events-auto" role="status" aria-live="polite">
@@ -353,31 +302,31 @@ export function Hud() {
       <aside className="tool-sidebar pointer-events-auto">
         <h1 className="tool-title">TOY LOADOUT</h1>
         <div className="tool-list">
-          {toolCards.map((item) => {
-            const playable = item.kind === "playable";
-            const Icon = playable ? weaponIcons[item.id] : item.Icon;
-            const isActive = playable && item.id === weapon;
+          {weapons.map((item) => {
+            const Icon = weaponIcons[item.id];
+            const isActive = item.id === weapon;
 
             return (
               <button
-                key={item.title}
-                className={`tool-card ${isActive ? "is-active" : ""} ${
-                  playable ? "" : "is-locked"
-                }`}
+                key={item.id}
+                className={`tool-card ${isActive ? "is-active" : ""}`}
                 type="button"
-                aria-label={item.title}
-                title={item.title}
-                disabled={!playable}
-                onClick={() => playable && setWeapon(item.id)}
+                aria-label={item.label}
+                title={item.label}
+                onClick={() => setWeapon(item.id)}
               >
                 <span className="tool-icon">
-                  <Icon size={22} strokeWidth={2.8} />
+                  {item.image ? (
+                    <img className="tool-icon-image" src={item.image} alt="" draggable={false} />
+                  ) : (
+                    <Icon size={22} strokeWidth={2.8} />
+                  )}
                 </span>
                 <span className="tool-copy">
-                  <span className="tool-name">{item.title}</span>
+                  <span className="tool-name">{item.label}</span>
                   <span className="tool-desc">{item.desc}</span>
                 </span>
-                {playable ? <span className="tool-key">{item.hotkey}</span> : null}
+                <span className="tool-key">{item.hotkey}</span>
               </button>
             );
           })}

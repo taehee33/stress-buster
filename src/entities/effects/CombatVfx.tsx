@@ -1,11 +1,13 @@
+import { Text, useTexture } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
-import { Group, Mesh } from "three";
+import { Group, Mesh, MeshBasicMaterial } from "three";
 import { useGameStore } from "../../core/game/useGameStore";
-import { VfxEvent } from "../../core/game/types";
+import { ImpactSprite, VfxEvent } from "../../core/game/types";
 
 const SHOCKWAVE_MS = 420;
 const DUST_MS = 620;
+const IMPACT_SPRITE_MS = 860;
 
 function ShockwaveRing({ event }: { event: VfxEvent }) {
   const mesh = useRef<Mesh>(null);
@@ -84,13 +86,68 @@ function DustBurst({ event }: { event: VfxEvent }) {
   );
 }
 
+function ImpactSpriteBillboard({ event }: { event: ImpactSprite }) {
+  const texture = useTexture(event.image);
+  const group = useRef<Group>(null);
+  const mesh = useRef<Mesh>(null);
+
+  useFrame(({ camera }) => {
+    if (!group.current) {
+      return;
+    }
+
+    const elapsed = performance.now() - event.createdAt;
+    const progress = Math.min(1, elapsed / IMPACT_SPRITE_MS);
+    const pop = progress < 0.18 ? 0.72 + progress * 1.9 : 1.08 - progress * 0.12;
+    group.current.lookAt(camera.position);
+    group.current.scale.setScalar(Math.max(0.05, pop));
+    group.current.position.y = event.position[1] + 0.16 + progress * 0.12;
+
+    if (mesh.current) {
+      const material = mesh.current.material as MeshBasicMaterial;
+      material.opacity = Math.max(0, 1 - progress);
+    }
+  });
+
+  return (
+    <group ref={group} position={event.position}>
+      <mesh ref={mesh}>
+        <planeGeometry args={[event.size, event.size]} />
+        <meshBasicMaterial
+          map={texture}
+          transparent
+          opacity={1}
+          depthWrite={false}
+          depthTest={false}
+        />
+      </mesh>
+      {event.label ? (
+        <Text
+          position={[0, event.size * 0.46, 0.02]}
+          fontSize={0.18}
+          anchorX="center"
+          anchorY="middle"
+          outlineWidth={0.02}
+          outlineColor="#10233d"
+          color="#ffcf3f"
+        >
+          {event.label}
+        </Text>
+      ) : null}
+    </group>
+  );
+}
+
 export function CombatVfx() {
   const vfx = useGameStore((state) => state.vfx);
+  const impactSprites = useGameStore((state) => state.impactSprites);
   const pruneVfx = useGameStore((state) => state.pruneVfx);
+  const pruneImpactSprites = useGameStore((state) => state.pruneImpactSprites);
 
   useFrame(() => {
-    const cutoff = performance.now() - DUST_MS;
-    pruneVfx(cutoff);
+    const now = performance.now();
+    pruneVfx(now - DUST_MS);
+    pruneImpactSprites(now - IMPACT_SPRITE_MS);
   });
 
   return (
@@ -102,6 +159,9 @@ export function CombatVfx() {
           <DustBurst key={event.id} event={event} />
         ) : null,
       )}
+      {impactSprites.map((event) => (
+        <ImpactSpriteBillboard key={event.id} event={event} />
+      ))}
     </>
   );
 }

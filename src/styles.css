@@ -211,6 +211,8 @@ button {
     --tracer-height: 10px;
     --tracer-angle: -13deg;
     --tracer-travel: -86px;
+    --burst-color: #ff8b2f;
+    --burst-size: 56px;
     transform: translateX(-47%) rotate(-7deg);
     filter: drop-shadow(0 18px 18px rgba(49, 30, 22, 0.3));
   }
@@ -256,6 +258,30 @@ button {
     animation: muzzle-flash 190ms ease-out forwards;
   }
 
+  .weapon-fire-burst {
+    left: calc(var(--muzzle-x) - 4px);
+    top: calc(var(--muzzle-y) - 4px);
+    width: var(--burst-size);
+    height: var(--burst-size);
+    border-radius: 50%;
+    background:
+      radial-gradient(circle, rgba(255, 255, 255, 0.95) 0 8%, rgba(255, 255, 255, 0) 9%),
+      conic-gradient(
+        from -18deg,
+        rgba(255, 255, 255, 0) 0 7%,
+        var(--burst-color) 8% 12%,
+        rgba(255, 255, 255, 0) 13% 24%,
+        var(--flash-color) 25% 30%,
+        rgba(255, 255, 255, 0) 31% 43%,
+        var(--burst-color) 44% 49%,
+        rgba(255, 255, 255, 0) 50% 100%
+      );
+    transform: translate(-8px, -50%) rotate(-6deg) scale(0.42);
+    transform-origin: left center;
+    filter: drop-shadow(0 0 12px var(--flash-color));
+    animation: muzzle-burst 210ms ease-out forwards;
+  }
+
   .fps-weapon span {
     @apply absolute block;
   }
@@ -268,6 +294,120 @@ button {
     border-radius: 50%;
     background: rgba(20, 24, 35, 0.22);
     filter: blur(9px);
+  }
+
+  .fps-weapon.has-image {
+    transform: translateX(-47%) rotate(-7deg);
+  }
+
+  .fps-weapon-image {
+    position: absolute;
+    left: 46px;
+    bottom: 34px;
+    z-index: 2;
+    width: 236px;
+    height: auto;
+    pointer-events: none;
+    user-select: none;
+    transform: rotate(5deg);
+    transform-origin: 60% 70%;
+    filter: drop-shadow(0 5px 0 rgba(17, 24, 39, 0.24));
+  }
+
+  .fps-weapon.has-image .weapon-body,
+  .fps-weapon.has-image .weapon-accent,
+  .fps-weapon.has-image .weapon-barrel,
+  .fps-weapon.has-image .weapon-edge,
+  .fps-weapon.has-image .weapon-grip,
+  .fps-weapon.has-image .weapon-trigger,
+  .fps-weapon.has-image .weapon-detail {
+    display: none;
+  }
+
+  .fps-weapon.has-image .weapon-label {
+    z-index: 4;
+  }
+
+  .fps-weapon.has-image .weapon-fire-tracer {
+    z-index: 5;
+    background:
+      var(--projectile-image) right center / contain no-repeat,
+      linear-gradient(
+        90deg,
+        rgba(255, 245, 194, 0) 0%,
+        rgba(255, 245, 194, 0.46) 48%,
+        var(--flash-color) 100%
+      );
+  }
+
+  .fps-weapon-punch.has-image {
+    --muzzle-x: 214px;
+    --muzzle-y: 68px;
+    --tracer-width: 112px;
+    --tracer-angle: -21deg;
+    --flash-color: #ffd24a;
+    --burst-color: #ff8b31;
+  }
+
+  .fps-weapon-laser.has-image {
+    --muzzle-x: 242px;
+    --muzzle-y: 91px;
+    --tracer-width: 176px;
+    --tracer-height: 16px;
+    --tracer-angle: -8deg;
+    --flash-color: #60d7ff;
+    --burst-color: #2fb6ff;
+  }
+
+  .fps-weapon-fugun.has-image {
+    --muzzle-x: 250px;
+    --muzzle-y: 83px;
+    --tracer-width: 118px;
+    --tracer-angle: -12deg;
+    --flash-color: #ffb345;
+    --burst-color: #ff6938;
+  }
+
+  .fps-weapon-chainsaw.has-image {
+    --muzzle-x: 226px;
+    --muzzle-y: 88px;
+    --tracer-width: 105px;
+    --tracer-height: 18px;
+    --tracer-angle: -10deg;
+    --flash-color: #dce6ef;
+    --burst-color: #f37b32;
+  }
+
+  .fps-weapon-termites.has-image {
+    --muzzle-x: 238px;
+    --muzzle-y: 96px;
+    --tracer-width: 102px;
+    --tracer-height: 18px;
+    --tracer-angle: -14deg;
+    --flash-color: #f4d18a;
+    --burst-color: #2c3040;
+  }
+
+  .fps-weapon-rpg.has-image {
+    --muzzle-x: 248px;
+    --muzzle-y: 78px;
+    --tracer-width: 146px;
+    --tracer-height: 18px;
+    --tracer-angle: -12deg;
+    --flash-color: #ff8b2f;
+    --burst-color: #f6442d;
+  }
+
+  .fps-weapon-rpg .fps-weapon-image,
+  .fps-weapon-laser .fps-weapon-image,
+  .fps-weapon-chainsaw .fps-weapon-image {
+    width: 252px;
+  }
+
+  .fps-weapon-termites .fps-weapon-image {
+    width: 205px;
+    left: 70px;
+    bottom: 42px;
   }
 
   .weapon-label {
@@ -286,14 +426,29 @@ button {
     border: 3px solid #111827;
   }
 
+  .weapon-body::after,
+  .weapon-barrel::after,
+  .weapon-grip::after,
+  .weapon-edge::after {
+    content: "";
+    position: absolute;
+    inset: 5px auto auto 8px;
+    width: 34%;
+    height: 16%;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.38);
+    pointer-events: none;
+  }
+
   .fps-weapon-punch .weapon-body {
-    left: 122px;
-    top: 28px;
-    width: 68px;
-    height: 92px;
+    left: 118px;
+    top: 26px;
+    width: 74px;
+    height: 88px;
     border-radius: 9px;
-    background: linear-gradient(135deg, #6d7482 0%, #c6ced8 42%, #687281 100%);
+    background: linear-gradient(135deg, #778190 0%, #dce4ed 38%, #657181 100%);
     transform: rotate(16deg);
+    box-shadow: inset -8px -10px 0 rgba(22, 31, 45, 0.14);
   }
 
   .fps-weapon-punch .weapon-accent {
@@ -314,6 +469,18 @@ button {
     border-radius: 6px;
     background: #4f5a69;
     transform: rotate(16deg);
+  }
+
+  .fps-weapon-punch .weapon-edge::before {
+    content: "";
+    position: absolute;
+    right: 11px;
+    top: 5px;
+    width: 8px;
+    height: 8px;
+    border: 2px solid #111827;
+    border-radius: 50%;
+    background: #d8e0ea;
   }
 
   .fps-weapon-punch .weapon-grip {
@@ -345,6 +512,7 @@ button {
     border-radius: 16px 20px 14px 12px;
     background: linear-gradient(135deg, #2a3652, #4c6f9d 46%, #243553);
     transform: skewX(-10deg);
+    box-shadow: inset -12px -10px 0 rgba(17, 24, 39, 0.18);
   }
 
   .fps-weapon-laser,
@@ -355,6 +523,10 @@ button {
 
   .fps-weapon-laser {
     --flash-color: #40e4ff;
+    --burst-color: #80f1ff;
+    --tracer-width: 190px;
+    --tracer-height: 12px;
+    --tracer-travel: -120px;
   }
 
   .fps-weapon-laser .weapon-barrel,
@@ -368,9 +540,9 @@ button {
   }
 
   .fps-weapon-laser .weapon-accent {
-    left: 112px;
+    left: 108px;
     top: 87px;
-    width: 74px;
+    width: 86px;
     height: 14px;
     border-radius: 999px;
     background: #39d6ff;
@@ -434,12 +606,24 @@ button {
     box-shadow: 0 0 24px #39d6ff;
   }
 
+  .fps-weapon-laser .weapon-fire-tracer {
+    box-shadow:
+      0 0 12px rgba(64, 228, 255, 0.7),
+      0 0 22px rgba(64, 228, 255, 0.35);
+    background:
+      radial-gradient(circle at 98% 50%, #ffffff 0 10%, rgba(64, 228, 255, 0.92) 11% 22%, rgba(64, 228, 255, 0) 23%),
+      linear-gradient(90deg, rgba(64, 228, 255, 0) 0%, rgba(108, 235, 255, 0.7) 48%, #ecfeff 100%);
+  }
+
   .fps-weapon-fugun .weapon-body {
     background: linear-gradient(135deg, #3b2e2f, #d94d45 48%, #5b2431);
   }
 
   .fps-weapon-fugun {
     --flash-color: #ffd55f;
+    --burst-color: #ff7a28;
+    --tracer-width: 142px;
+    --tracer-height: 12px;
   }
 
   .fps-weapon-fugun .weapon-accent {
@@ -453,12 +637,32 @@ button {
 
   .fps-weapon-fugun .weapon-detail-b {
     left: 252px;
-    top: 70px;
-    width: 24px;
-    height: 44px;
-    border-radius: 999px 999px 10px 10px;
+    top: 75px;
+    width: 42px;
+    height: 22px;
+    border-radius: 999px 999px 12px 12px;
     background: #f0b99a;
-    transform: rotate(86deg);
+    transform: rotate(2deg);
+    box-shadow: inset -6px -4px 0 rgba(127, 72, 49, 0.18);
+  }
+
+  .fps-weapon-fugun .weapon-detail-b::before {
+    content: "";
+    position: absolute;
+    right: -16px;
+    top: 5px;
+    width: 20px;
+    height: 12px;
+    border: 3px solid #111827;
+    border-left: 0;
+    border-radius: 0 999px 999px 0;
+    background: #f2c29e;
+  }
+
+  .fps-weapon-fugun .weapon-fire-tracer {
+    background:
+      radial-gradient(circle at 98% 50%, #fff6cb 0 12%, rgba(255, 213, 95, 0.78) 13% 27%, rgba(255, 213, 95, 0) 28%),
+      linear-gradient(90deg, rgba(255, 213, 95, 0) 0%, rgba(255, 164, 65, 0.52) 55%, rgba(255, 245, 194, 0.92) 100%);
   }
 
   .fps-weapon-chair .weapon-body {
@@ -469,6 +673,7 @@ button {
     border-radius: 12px;
     background: linear-gradient(135deg, #a75f35, #e2a565 48%, #82472d);
     transform: rotate(-12deg);
+    box-shadow: inset -9px -8px 0 rgba(78, 43, 25, 0.16);
   }
 
   .fps-weapon-chair {
@@ -481,6 +686,7 @@ button {
     --tracer-height: 14px;
     --tracer-angle: -22deg;
     --tracer-travel: -58px;
+    --burst-color: #ff9d39;
   }
 
   .fps-weapon-chair .weapon-fire-tracer {
@@ -490,6 +696,8 @@ button {
       rgba(255, 224, 163, 0.42) 48%,
       rgba(255, 162, 79, 0.9) 100%
     );
+    border: 2px dashed rgba(17, 24, 39, 0.28);
+    box-shadow: 0 0 10px rgba(255, 224, 163, 0.55);
   }
 
   .fps-weapon-chair .weapon-accent {
@@ -547,6 +755,7 @@ button {
     height: 60px;
     border-radius: 18px 12px 12px 18px;
     background: linear-gradient(135deg, #f0b43e, #ff6a4d 58%, #b93c35);
+    box-shadow: inset -11px -9px 0 rgba(118, 35, 31, 0.16);
   }
 
   .fps-weapon-chainsaw .weapon-barrel {
@@ -561,6 +770,7 @@ button {
       #87929f 10px 17px
     );
     transform: rotate(-4deg);
+    box-shadow: 8px 0 0 #111827;
   }
 
   .fps-weapon-chainsaw .weapon-accent {
@@ -611,7 +821,8 @@ button {
     width: 118px;
     height: 68px;
     border-radius: 18px;
-    background: linear-gradient(135deg, #2b7a56, #62c47a 52%, #1d5f49);
+    background: linear-gradient(135deg, #23694b, #62c47a 52%, #1d5f49);
+    box-shadow: inset -10px -8px 0 rgba(14, 72, 52, 0.2);
   }
 
   .fps-weapon-termites {
@@ -624,6 +835,7 @@ button {
     --tracer-height: 16px;
     --tracer-angle: -10deg;
     --tracer-travel: -34px;
+    --burst-color: #ddff8e;
   }
 
   .fps-weapon-termites .weapon-fire-tracer {
@@ -657,6 +869,26 @@ button {
     height: 34px;
     border-radius: 50%;
     background: #fff2d4;
+  }
+
+  .fps-weapon-termites .weapon-accent::before,
+  .fps-weapon-termites .weapon-accent::after {
+    content: "";
+    position: absolute;
+    top: 8px;
+    width: 11px;
+    height: 11px;
+    border: 2px solid #111827;
+    border-radius: 50%;
+    background: #2f513b;
+  }
+
+  .fps-weapon-termites .weapon-accent::before {
+    left: 8px;
+  }
+
+  .fps-weapon-termites .weapon-accent::after {
+    right: 8px;
   }
 
   .fps-weapon-termites .weapon-edge {
@@ -746,6 +978,14 @@ button {
 
   .tool-icon {
     @apply grid h-10 w-10 shrink-0 place-items-center rounded-md border border-[#0e1628] bg-[#ffe7a0] text-[#172033];
+    overflow: hidden;
+  }
+
+  .tool-icon-image {
+    width: 2.75rem;
+    height: 2.75rem;
+    object-fit: contain;
+    filter: drop-shadow(0 2px 0 rgba(17, 24, 39, 0.22));
   }
 
   .tool-copy {
@@ -1058,6 +1298,21 @@ button {
     }
   }
 
+  @keyframes muzzle-burst {
+    0% {
+      opacity: 0;
+      transform: translate(-8px, -50%) rotate(-6deg) scale(0.3);
+    }
+    24% {
+      opacity: 0.95;
+      transform: translate(2px, -50%) rotate(8deg) scale(1);
+    }
+    100% {
+      opacity: 0;
+      transform: translate(18px, -50%) rotate(18deg) scale(0.18);
+    }
+  }
+
   @keyframes muzzle-tracer {
     0% {
       opacity: 0;
@@ -1184,6 +1439,27 @@ button {
     transform: translateX(-45%) rotate(-7deg) scale(0.78);
   }
 
+  .fps-weapon.has-image {
+    transform: translateX(-45%) rotate(-7deg) scale(0.78);
+  }
+
+  .fps-weapon-image {
+    width: 12rem;
+    left: 2rem;
+    bottom: 1.65rem;
+  }
+
+  .fps-weapon-rpg .fps-weapon-image,
+  .fps-weapon-laser .fps-weapon-image,
+  .fps-weapon-chainsaw .fps-weapon-image {
+    width: 12.8rem;
+  }
+
+  .fps-weapon-termites .fps-weapon-image {
+    width: 10.5rem;
+    left: 2.8rem;
+  }
+
   .outfit-grid {
     grid-template-columns: 1fr;
   }
@@ -1233,6 +1509,11 @@ button {
   .tool-icon {
     width: 2.55rem;
     height: 2.55rem;
+  }
+
+  .tool-icon-image {
+    width: 2.35rem;
+    height: 2.35rem;
   }
 
   .tool-copy {
