@@ -1,0 +1,1326 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color: #18202b;
+  background: #ffe3ad;
+  font-family: "Avenir Next", "Trebuchet MS", Verdana, sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+
+button {
+  font: inherit;
+}
+
+@layer components {
+  .game-shell {
+    @apply relative min-h-screen overflow-hidden bg-[#ffe3ad];
+  }
+
+  .canvas-wrap {
+    @apply absolute inset-0 touch-none;
+  }
+
+  .canvas-wrap canvas {
+    touch-action: none;
+  }
+
+  .stage-target {
+    @apply mt-1 truncate text-[0.68rem] font-bold leading-none text-[#6a7688];
+  }
+
+  .stage-strip {
+    @apply absolute left-4 top-4 flex items-center gap-3 rounded-lg border-2 border-[#233044] bg-[#fff2d4]/90 px-3 py-2 shadow-panel backdrop-blur-sm;
+    box-shadow: 0 4px 0 #233044, 0 18px 28px rgba(78, 54, 33, 0.18);
+  }
+
+  .stage-kicker {
+    @apply text-[0.62rem] font-black leading-none tracking-[0.18em] text-[#576070];
+  }
+
+  .stage-name {
+    @apply mt-1 text-lg font-black leading-none text-[#172033];
+  }
+
+  .stage-buttons {
+    @apply flex rounded-md border border-[#253047] bg-[#263653] p-1;
+  }
+
+  .refresh-button {
+    @apply grid h-9 w-9 place-items-center rounded-md border border-[#253047] bg-[#263653] text-[#fff1cd] transition duration-200 hover:bg-[#ff6f61] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#ffd55f];
+  }
+
+  .camera-nudge-controls {
+    @apply absolute left-4 top-[5.7rem] flex gap-2;
+  }
+
+  .camera-nudge-button,
+  .camera-home-button {
+    @apply grid h-9 w-9 place-items-center rounded-md border-2 border-[#233044] bg-[#fff2d4]/90 text-[#172033] backdrop-blur-sm transition duration-150 hover:bg-[#ffe7a0] focus:outline-none focus:ring-2 focus:ring-[#ffd55f];
+    box-shadow: 0 3px 0 #233044, 0 12px 22px rgba(78, 54, 33, 0.14);
+  }
+
+  .camera-home-button {
+    @apply bg-[#263653] text-[#fff1cd] hover:bg-[#f0b43e] hover:text-[#172033];
+  }
+
+  .part-damage-panel {
+    @apply absolute left-4 top-[8.45rem] w-[220px] rounded-lg border-2 border-[#233044] bg-[#fff2d4]/90 p-2 text-[#172033] backdrop-blur-sm;
+    box-shadow: 0 4px 0 #233044, 0 18px 28px rgba(78, 54, 33, 0.16);
+  }
+
+  .part-damage-header {
+    @apply mb-2 flex items-center justify-between rounded-md border border-[#253047] bg-[#263653] px-2 py-1 text-[#fff1cd];
+  }
+
+  .part-damage-header span {
+    @apply text-[0.62rem] font-black leading-none tracking-[0.16em];
+  }
+
+  .part-damage-header strong {
+    @apply text-xs font-black text-[#ffd55f];
+  }
+
+  .part-focus-note {
+    @apply mb-1 rounded-sm border border-[#253047] bg-[#ff5a3d] px-2 py-1 text-center text-[0.55rem] font-black leading-none text-white;
+  }
+
+  .part-damage-list {
+    @apply flex flex-col gap-1.5;
+  }
+
+  .part-damage-row {
+    @apply grid w-full items-center gap-2 rounded-sm border border-transparent bg-transparent p-0.5 text-left transition duration-150 hover:bg-[#ffe7a0] focus:outline-none focus:ring-2 focus:ring-[#ffd55f];
+    grid-template-columns: 3.1rem minmax(0, 1fr) 2.15rem;
+  }
+
+  .part-damage-row.is-active {
+    @apply border-[#253047] bg-[#ff5a3d];
+  }
+
+  .part-damage-row.is-active .part-name,
+  .part-damage-row.is-active .part-percent {
+    @apply text-white;
+  }
+
+  .part-name {
+    @apply text-[0.63rem] font-black leading-none text-[#263653];
+  }
+
+  .part-meter {
+    @apply h-3 overflow-hidden rounded-sm border border-[#253047] bg-[#e6d2ad];
+  }
+
+  .part-meter-fill {
+    @apply h-full rounded-sm bg-[linear-gradient(90deg,#4cb7d8,#ffd04a,#ff604d)] transition-all duration-300;
+  }
+
+  .part-percent {
+    @apply text-right text-[0.65rem] font-black leading-none text-[#263653];
+  }
+
+  .hud-icon-button {
+    @apply grid h-9 w-9 place-items-center rounded-md text-[#fff1cd] transition duration-200 hover:bg-[#f6c64e] hover:text-[#172033] focus:outline-none focus:ring-2 focus:ring-[#f7d957];
+  }
+
+  .hud-icon-button.is-active {
+    @apply bg-[#f7c946] text-[#172033] shadow-sm;
+  }
+
+  .weapon-viewport {
+    @apply pointer-events-none absolute inset-0 z-[4] overflow-hidden;
+  }
+
+  .reticle {
+    @apply absolute left-1/2 top-1/2 h-10 w-10 -translate-x-1/2 -translate-y-1/2 opacity-0 transition-opacity duration-100;
+    filter: drop-shadow(0 2px 0 rgba(17, 24, 39, 0.28));
+  }
+
+  .weapon-viewport.is-aiming .reticle {
+    @apply opacity-70;
+  }
+
+  .reticle::before {
+    @apply absolute left-1/2 top-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white;
+    content: "";
+    box-shadow: 0 0 0 1px rgba(17, 24, 39, 0.64);
+  }
+
+  .reticle span {
+    @apply absolute block rounded-full bg-white;
+    box-shadow: 0 0 0 1px rgba(17, 24, 39, 0.58);
+  }
+
+  .reticle span:nth-child(1),
+  .reticle span:nth-child(2) {
+    left: 50%;
+    width: 2px;
+    height: 10px;
+    transform: translateX(-50%);
+  }
+
+  .reticle span:nth-child(1) {
+    top: 0;
+  }
+
+  .reticle span:nth-child(2) {
+    bottom: 0;
+  }
+
+  .reticle span:nth-child(3),
+  .reticle span:nth-child(4) {
+    top: 50%;
+    width: 10px;
+    height: 2px;
+    transform: translateY(-50%);
+  }
+
+  .reticle span:nth-child(3) {
+    left: 0;
+  }
+
+  .reticle span:nth-child(4) {
+    right: 0;
+  }
+
+  .fps-weapon {
+    @apply absolute left-1/2 bottom-[-1.6rem] h-[212px] w-[320px] origin-bottom;
+    --muzzle-x: 278px;
+    --muzzle-y: 94px;
+    --flash-color: #ffd55f;
+    --flash-size: 44px;
+    --flash-radius: 22px;
+    --tracer-width: 156px;
+    --tracer-height: 10px;
+    --tracer-angle: -13deg;
+    --tracer-travel: -86px;
+    transform: translateX(-47%) rotate(-7deg);
+    filter: drop-shadow(0 18px 18px rgba(49, 30, 22, 0.3));
+  }
+
+  .weapon-fire-tracer {
+    left: calc(var(--muzzle-x) - var(--tracer-width) + 4px);
+    top: calc(var(--muzzle-y) - 7px);
+    width: var(--tracer-width);
+    height: var(--tracer-height);
+    border-radius: 999px;
+    background: linear-gradient(
+      90deg,
+      rgba(255, 245, 194, 0) 0%,
+      rgba(255, 245, 194, 0.58) 45%,
+      var(--flash-color) 100%
+    );
+    transform: rotate(var(--tracer-angle));
+    transform-origin: right center;
+    animation: muzzle-tracer 190ms ease-out forwards;
+  }
+
+  .weapon-fire-flash {
+    left: calc(var(--muzzle-x) - var(--flash-radius));
+    top: calc(var(--muzzle-y) - var(--flash-radius));
+    width: var(--flash-size);
+    height: var(--flash-size);
+    background: var(--flash-color);
+    clip-path: polygon(
+      50% 0%,
+      61% 32%,
+      98% 18%,
+      71% 48%,
+      100% 70%,
+      61% 66%,
+      50% 100%,
+      39% 66%,
+      0% 70%,
+      29% 48%,
+      2% 18%,
+      39% 32%
+    );
+    filter: drop-shadow(0 0 12px var(--flash-color));
+    animation: muzzle-flash 190ms ease-out forwards;
+  }
+
+  .fps-weapon span {
+    @apply absolute block;
+  }
+
+  .weapon-shadow {
+    left: 36px;
+    right: 20px;
+    bottom: 18px;
+    height: 32px;
+    border-radius: 50%;
+    background: rgba(20, 24, 35, 0.22);
+    filter: blur(9px);
+  }
+
+  .weapon-label {
+    @apply left-[142px] top-[100px] rounded-sm border border-[#111827] bg-[#fff2d4] px-2 py-1 text-[0.58rem] font-black leading-none text-[#172033];
+    transform: rotate(4deg);
+    box-shadow: 0 2px 0 #111827;
+  }
+
+  .weapon-body,
+  .weapon-barrel,
+  .weapon-grip,
+  .weapon-accent,
+  .weapon-edge,
+  .weapon-trigger,
+  .weapon-detail {
+    border: 3px solid #111827;
+  }
+
+  .fps-weapon-punch .weapon-body {
+    left: 122px;
+    top: 28px;
+    width: 68px;
+    height: 92px;
+    border-radius: 9px;
+    background: linear-gradient(135deg, #6d7482 0%, #c6ced8 42%, #687281 100%);
+    transform: rotate(16deg);
+  }
+
+  .fps-weapon-punch .weapon-accent {
+    left: 134px;
+    top: 39px;
+    width: 44px;
+    height: 16px;
+    border-radius: 5px;
+    background: #eef4f8;
+    transform: rotate(16deg);
+  }
+
+  .fps-weapon-punch .weapon-edge {
+    left: 156px;
+    top: 88px;
+    width: 72px;
+    height: 20px;
+    border-radius: 6px;
+    background: #4f5a69;
+    transform: rotate(16deg);
+  }
+
+  .fps-weapon-punch .weapon-grip {
+    left: 178px;
+    top: 101px;
+    width: 34px;
+    height: 102px;
+    border-radius: 7px;
+    background: repeating-linear-gradient(
+      0deg,
+      #8b5235 0 12px,
+      #6f3f28 12px 20px
+    );
+    transform: rotate(-20deg);
+  }
+
+  .fps-weapon-punch .weapon-barrel,
+  .fps-weapon-punch .weapon-trigger,
+  .fps-weapon-punch .weapon-detail {
+    display: none;
+  }
+
+  .fps-weapon-laser .weapon-body,
+  .fps-weapon-fugun .weapon-body {
+    left: 76px;
+    top: 74px;
+    width: 178px;
+    height: 55px;
+    border-radius: 16px 20px 14px 12px;
+    background: linear-gradient(135deg, #2a3652, #4c6f9d 46%, #243553);
+    transform: skewX(-10deg);
+  }
+
+  .fps-weapon-laser,
+  .fps-weapon-fugun {
+    --muzzle-x: 300px;
+    --muzzle-y: 98px;
+  }
+
+  .fps-weapon-laser {
+    --flash-color: #40e4ff;
+  }
+
+  .fps-weapon-laser .weapon-barrel,
+  .fps-weapon-fugun .weapon-barrel {
+    left: 216px;
+    top: 83px;
+    width: 86px;
+    height: 28px;
+    border-radius: 7px 16px 16px 7px;
+    background: linear-gradient(90deg, #c9d5df, #eef5f9 48%, #8b9aaa);
+  }
+
+  .fps-weapon-laser .weapon-accent {
+    left: 112px;
+    top: 87px;
+    width: 74px;
+    height: 14px;
+    border-radius: 999px;
+    background: #39d6ff;
+    box-shadow: 0 0 18px rgba(57, 214, 255, 0.68);
+  }
+
+  .fps-weapon-laser .weapon-edge,
+  .fps-weapon-fugun .weapon-edge {
+    left: 85px;
+    top: 63px;
+    width: 92px;
+    height: 25px;
+    border-radius: 12px 12px 4px 4px;
+    background: #172033;
+  }
+
+  .fps-weapon-laser .weapon-grip,
+  .fps-weapon-fugun .weapon-grip {
+    left: 135px;
+    top: 118px;
+    width: 42px;
+    height: 86px;
+    border-radius: 8px 8px 18px 18px;
+    background: repeating-linear-gradient(
+      0deg,
+      #202b43 0 11px,
+      #324668 11px 18px
+    );
+    transform: rotate(-15deg);
+  }
+
+  .fps-weapon-laser .weapon-trigger,
+  .fps-weapon-fugun .weapon-trigger {
+    left: 180px;
+    top: 121px;
+    width: 26px;
+    height: 26px;
+    border-radius: 0 0 14px 14px;
+    border-top: 0;
+    background: transparent;
+  }
+
+  .fps-weapon-laser .weapon-detail-a,
+  .fps-weapon-fugun .weapon-detail-a {
+    left: 238px;
+    top: 90px;
+    width: 38px;
+    height: 12px;
+    border-radius: 999px;
+    background: #111827;
+  }
+
+  .fps-weapon-laser .weapon-detail-b {
+    left: 286px;
+    top: 88px;
+    width: 28px;
+    height: 20px;
+    border-radius: 50%;
+    background: rgba(57, 214, 255, 0.5);
+    border-color: #40e4ff;
+    box-shadow: 0 0 24px #39d6ff;
+  }
+
+  .fps-weapon-fugun .weapon-body {
+    background: linear-gradient(135deg, #3b2e2f, #d94d45 48%, #5b2431);
+  }
+
+  .fps-weapon-fugun {
+    --flash-color: #ffd55f;
+  }
+
+  .fps-weapon-fugun .weapon-accent {
+    left: 103px;
+    top: 86px;
+    width: 82px;
+    height: 16px;
+    border-radius: 4px;
+    background: #ffd55f;
+  }
+
+  .fps-weapon-fugun .weapon-detail-b {
+    left: 252px;
+    top: 70px;
+    width: 24px;
+    height: 44px;
+    border-radius: 999px 999px 10px 10px;
+    background: #f0b99a;
+    transform: rotate(86deg);
+  }
+
+  .fps-weapon-chair .weapon-body {
+    left: 120px;
+    top: 35px;
+    width: 124px;
+    height: 84px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #a75f35, #e2a565 48%, #82472d);
+    transform: rotate(-12deg);
+  }
+
+  .fps-weapon-chair {
+    --muzzle-x: 238px;
+    --muzzle-y: 106px;
+    --flash-color: #ffe0a3;
+    --flash-size: 34px;
+    --flash-radius: 17px;
+    --tracer-width: 118px;
+    --tracer-height: 14px;
+    --tracer-angle: -22deg;
+    --tracer-travel: -58px;
+  }
+
+  .fps-weapon-chair .weapon-fire-tracer {
+    background: linear-gradient(
+      90deg,
+      rgba(255, 224, 163, 0) 0%,
+      rgba(255, 224, 163, 0.42) 48%,
+      rgba(255, 162, 79, 0.9) 100%
+    );
+  }
+
+  .fps-weapon-chair .weapon-accent {
+    left: 133px;
+    top: 48px;
+    width: 98px;
+    height: 18px;
+    border-radius: 7px;
+    background: #f2c083;
+    transform: rotate(-12deg);
+  }
+
+  .fps-weapon-chair .weapon-barrel,
+  .fps-weapon-chair .weapon-edge,
+  .fps-weapon-chair .weapon-grip,
+  .fps-weapon-chair .weapon-trigger {
+    width: 24px;
+    height: 112px;
+    border-radius: 9px;
+    background: #704227;
+  }
+
+  .fps-weapon-chair .weapon-barrel {
+    left: 130px;
+    top: 98px;
+    transform: rotate(8deg);
+  }
+
+  .fps-weapon-chair .weapon-edge {
+    left: 218px;
+    top: 92px;
+    transform: rotate(-10deg);
+  }
+
+  .fps-weapon-chair .weapon-grip {
+    left: 84px;
+    top: 108px;
+    transform: rotate(48deg);
+  }
+
+  .fps-weapon-chair .weapon-trigger {
+    left: 238px;
+    top: 111px;
+    transform: rotate(-46deg);
+  }
+
+  .fps-weapon-chair .weapon-detail {
+    display: none;
+  }
+
+  .fps-weapon-chainsaw .weapon-body {
+    left: 88px;
+    top: 86px;
+    width: 150px;
+    height: 60px;
+    border-radius: 18px 12px 12px 18px;
+    background: linear-gradient(135deg, #f0b43e, #ff6a4d 58%, #b93c35);
+  }
+
+  .fps-weapon-chainsaw .weapon-barrel {
+    left: 217px;
+    top: 77px;
+    width: 88px;
+    height: 48px;
+    border-radius: 999px;
+    background: repeating-linear-gradient(
+      90deg,
+      #d7e0e7 0 10px,
+      #87929f 10px 17px
+    );
+    transform: rotate(-4deg);
+  }
+
+  .fps-weapon-chainsaw .weapon-accent {
+    left: 110px;
+    top: 101px;
+    width: 78px;
+    height: 20px;
+    border-radius: 999px;
+    background: #fff2d4;
+  }
+
+  .fps-weapon-chainsaw .weapon-edge {
+    left: 95px;
+    top: 62px;
+    width: 80px;
+    height: 30px;
+    border-radius: 16px 16px 5px 5px;
+    background: #263653;
+  }
+
+  .fps-weapon-chainsaw .weapon-grip {
+    left: 138px;
+    top: 134px;
+    width: 42px;
+    height: 70px;
+    border-radius: 8px 8px 18px 18px;
+    background: #243553;
+    transform: rotate(-14deg);
+  }
+
+  .fps-weapon-chainsaw .weapon-trigger,
+  .fps-weapon-chainsaw .weapon-detail-b {
+    display: none;
+  }
+
+  .fps-weapon-chainsaw .weapon-detail-a {
+    left: 237px;
+    top: 88px;
+    width: 50px;
+    height: 14px;
+    border-radius: 999px;
+    background: #eef4f8;
+  }
+
+  .fps-weapon-termites .weapon-body {
+    left: 103px;
+    top: 74px;
+    width: 118px;
+    height: 68px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, #2b7a56, #62c47a 52%, #1d5f49);
+  }
+
+  .fps-weapon-termites {
+    --muzzle-x: 284px;
+    --muzzle-y: 103px;
+    --flash-color: #a7ef72;
+    --flash-size: 30px;
+    --flash-radius: 15px;
+    --tracer-width: 88px;
+    --tracer-height: 16px;
+    --tracer-angle: -10deg;
+    --tracer-travel: -34px;
+  }
+
+  .fps-weapon-termites .weapon-fire-tracer {
+    background: radial-gradient(
+        circle at 86% 50%,
+        rgba(236, 255, 201, 0.94) 0 12%,
+        rgba(167, 239, 114, 0.68) 13% 28%,
+        rgba(167, 239, 114, 0) 29%
+      ),
+      linear-gradient(
+        90deg,
+        rgba(167, 239, 114, 0) 0%,
+        rgba(167, 239, 114, 0.36) 52%,
+        rgba(236, 255, 201, 0.86) 100%
+      );
+  }
+
+  .fps-weapon-termites .weapon-barrel {
+    left: 210px;
+    top: 91px;
+    width: 74px;
+    height: 24px;
+    border-radius: 7px 18px 18px 7px;
+    background: #d7e6c8;
+  }
+
+  .fps-weapon-termites .weapon-accent {
+    left: 126px;
+    top: 86px;
+    width: 44px;
+    height: 34px;
+    border-radius: 50%;
+    background: #fff2d4;
+  }
+
+  .fps-weapon-termites .weapon-edge {
+    left: 89px;
+    top: 58px;
+    width: 86px;
+    height: 34px;
+    border-radius: 999px 999px 8px 8px;
+    background: #8bc16c;
+  }
+
+  .fps-weapon-termites .weapon-grip {
+    left: 140px;
+    top: 130px;
+    width: 40px;
+    height: 76px;
+    border-radius: 8px 8px 18px 18px;
+    background: repeating-linear-gradient(
+      0deg,
+      #2f513b 0 10px,
+      #213b2e 10px 17px
+    );
+    transform: rotate(-13deg);
+  }
+
+  .fps-weapon-termites .weapon-trigger {
+    left: 184px;
+    top: 126px;
+    width: 24px;
+    height: 25px;
+    border-radius: 0 0 14px 14px;
+    border-top: 0;
+  }
+
+  .fps-weapon-termites .weapon-detail-a,
+  .fps-weapon-termites .weapon-detail-b {
+    width: 18px;
+    height: 12px;
+    border-radius: 50%;
+    background: #5a3525;
+  }
+
+  .fps-weapon-termites .weapon-detail-a {
+    left: 236px;
+    top: 70px;
+  }
+
+  .fps-weapon-termites .weapon-detail-b {
+    left: 270px;
+    top: 118px;
+  }
+
+  .tool-sidebar {
+    @apply absolute right-3 top-2 flex w-[154px] flex-col gap-2 rounded-lg border-2 border-[#111827] bg-[#243553] p-2 text-white;
+    height: min(calc(100vh - 1rem), 560px);
+    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.16), 0 5px 0 #111827,
+      0 18px 34px rgba(32, 22, 20, 0.32);
+  }
+
+  .tool-title {
+    @apply rounded-md border border-[#121a2a] bg-[#d7a65a] px-2 py-1 text-center text-sm font-black leading-none text-[#172033];
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
+  }
+
+  .tool-list {
+    @apply flex flex-1 flex-col gap-1.5;
+  }
+
+  .tool-card {
+    @apply relative flex min-h-[54px] w-full items-center gap-2 rounded-md border border-[#0e1628] bg-[#324668] p-1.5 text-left text-white transition duration-150 focus:outline-none focus:ring-2 focus:ring-[#ffd55f];
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  }
+
+  .tool-card:hover {
+    transform: translateX(-3px);
+    background: #40587d;
+  }
+
+  .tool-card.is-active {
+    @apply bg-[#f0b43e] text-[#152033];
+    box-shadow: 0 0 0 2px #fff0b8, inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  }
+
+  .tool-card.is-locked {
+    @apply cursor-not-allowed opacity-70;
+  }
+
+  .tool-icon {
+    @apply grid h-10 w-10 shrink-0 place-items-center rounded-md border border-[#0e1628] bg-[#ffe7a0] text-[#172033];
+  }
+
+  .tool-copy {
+    @apply flex min-w-0 flex-1 flex-col;
+  }
+
+  .tool-name {
+    @apply truncate text-[0.72rem] font-black leading-tight tracking-wide;
+  }
+
+  .tool-desc {
+    @apply truncate text-[0.55rem] font-bold uppercase leading-tight opacity-75;
+  }
+
+  .tool-key {
+    @apply absolute -right-1 -top-1 grid h-5 w-5 place-items-center rounded-full border border-[#111827] bg-white text-xs font-black text-[#172033];
+  }
+
+  .customize-button {
+    @apply min-h-9 rounded-md border border-[#101827] bg-[#39a9e0] px-2 text-[0.62rem] font-black leading-none text-white transition hover:bg-[#2f95c8];
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  }
+
+  .customize-overlay {
+    @apply absolute inset-0 z-20 flex items-center justify-center bg-[#172033]/45 p-4 backdrop-blur-[2px];
+  }
+
+  .customize-panel {
+    @apply w-full max-w-sm rounded-xl border-2 border-[#111827] bg-[#fff2d4] p-4 text-[#172033] shadow-panel;
+    box-shadow: 0 6px 0 #111827, 0 22px 40px rgba(32, 22, 20, 0.28);
+  }
+
+  .customize-header {
+    @apply mb-3 flex items-center justify-between;
+  }
+
+  .customize-header h2 {
+    @apply text-sm font-black tracking-[0.2em];
+  }
+
+  .customize-close {
+    @apply grid h-8 w-8 place-items-center rounded-md border border-[#253047] bg-[#263653] text-lg font-black leading-none text-white;
+  }
+
+  .customize-field {
+    @apply mb-3 block;
+  }
+
+  .customize-field > span {
+    @apply mb-1 block text-[0.62rem] font-black uppercase tracking-[0.14em] text-[#576070];
+  }
+
+  .customize-field input {
+    @apply w-full rounded-md border-2 border-[#253047] bg-white px-3 py-2 text-sm font-bold text-[#172033] outline-none focus:ring-2 focus:ring-[#ffd55f];
+  }
+
+  .color-row {
+    @apply flex flex-wrap gap-2;
+  }
+
+  .color-swatch {
+    @apply h-8 w-8 rounded-md border-2 border-[#253047];
+  }
+
+  .color-swatch.is-active {
+    @apply ring-2 ring-[#ffd55f] ring-offset-2;
+  }
+
+  .gender-toggle {
+    @apply grid grid-cols-2 overflow-hidden rounded-md border-2 border-[#253047] bg-[#263653] p-1;
+  }
+
+  .gender-button {
+    @apply rounded px-3 py-2 text-sm font-black text-[#fff1cd] transition duration-150 hover:bg-[#40587d] focus:outline-none focus:ring-2 focus:ring-[#ffd55f];
+  }
+
+  .gender-button.is-active {
+    @apply bg-[#f0b43e] text-[#172033];
+  }
+
+  .outfit-grid {
+    @apply grid grid-cols-3 gap-2;
+  }
+
+  .outfit-card {
+    @apply flex min-h-[6.5rem] flex-col justify-between rounded-md border-2 border-[#253047] bg-white/70 p-2 text-left transition duration-150 hover:-translate-y-0.5 hover:bg-white focus:outline-none focus:ring-2 focus:ring-[#ffd55f];
+  }
+
+  .outfit-card.is-active {
+    @apply border-[#f0b43e] bg-[#fff8df];
+    box-shadow: 0 0 0 2px #ffd55f, 0 4px 0 #253047;
+  }
+
+  .outfit-preview {
+    @apply mb-2 flex h-9 overflow-hidden rounded border border-[#253047];
+  }
+
+  .outfit-preview i {
+    @apply block flex-1;
+  }
+
+  .outfit-label {
+    @apply text-[0.72rem] font-black leading-tight text-[#172033];
+  }
+
+  .outfit-meta {
+    @apply mt-1 text-[0.58rem] font-black uppercase leading-none text-[#6a7688];
+  }
+
+  .customize-note {
+    @apply mb-3 text-[0.62rem] font-semibold text-[#6a7688];
+  }
+
+  .customize-save {
+    @apply w-full rounded-md border border-[#101827] bg-[#f0b43e] px-3 py-2 text-sm font-black text-[#152033];
+  }
+
+  .mini-map {
+    @apply relative h-[88px] overflow-hidden rounded-md border-2 border-[#c9e7bd] bg-[#8bc16c] text-[#22435c];
+  }
+
+  .mini-map svg {
+    @apply absolute right-1 top-1 z-10;
+  }
+
+  .mini-map span {
+    @apply absolute rounded-sm bg-[#f5d6b3];
+  }
+
+  .mini-map span:nth-of-type(1) {
+    left: 10px;
+    top: 10px;
+    width: 42px;
+    height: 30px;
+  }
+
+  .mini-map span:nth-of-type(2) {
+    left: 60px;
+    top: 14px;
+    width: 56px;
+    height: 25px;
+  }
+
+  .mini-map span:nth-of-type(3) {
+    left: 14px;
+    top: 50px;
+    width: 36px;
+    height: 24px;
+  }
+
+  .mini-map span:nth-of-type(4) {
+    left: 66px;
+    top: 50px;
+    width: 50px;
+    height: 25px;
+  }
+
+  .mini-map i {
+    @apply absolute left-[62px] top-[38px] block h-0 w-0 border-y-[7px] border-l-[12px] border-y-transparent border-l-[#2876d8];
+  }
+
+  .side-progress {
+    @apply rounded-md border border-[#101827] bg-[#18253d] p-1.5;
+  }
+
+  .progress-label {
+    @apply mb-1 flex items-center justify-between gap-2;
+  }
+
+  .progress-label p {
+    @apply text-[0.55rem] font-black leading-none tracking-wide text-white;
+  }
+
+  .progress-label strong {
+    @apply text-xs font-black text-[#ffd55f];
+  }
+
+  .progress-track {
+    @apply h-4 overflow-hidden rounded border border-[#0e1628] bg-[#0f172a];
+  }
+
+  .progress-fill {
+    @apply h-full rounded-sm bg-[linear-gradient(90deg,#ff8b2d,#ffd04a,#ff5a4e)] transition-all duration-300;
+  }
+
+  .side-progress.is-complete {
+    @apply border-[#ffd55f] bg-[#251b34];
+    box-shadow: 0 0 0 2px rgba(255, 213, 95, 0.34), 0 0 22px rgba(255, 213, 95, 0.42);
+  }
+
+  .progress-fill.is-complete {
+    background: linear-gradient(90deg, #fff2a8, #ffd55f, #ff8b2d);
+    box-shadow: 0 0 18px rgba(255, 213, 95, 0.82);
+  }
+
+  .reset-button {
+    @apply flex h-10 items-center justify-center gap-1 rounded-md border border-[#101827] bg-[#ff604d] px-2 text-[0.68rem] font-black text-white transition duration-200 hover:-translate-y-0.5 hover:bg-[#f3493b] focus:outline-none focus:ring-2 focus:ring-white/90;
+  }
+
+  .completion-overlay {
+    @apply absolute inset-0 z-30 flex items-center justify-center px-4;
+  }
+
+  .completion-banner {
+    @apply max-w-[24rem] rounded-lg border-2 border-[#111827] bg-[#fff2d4] p-4 text-center text-[#172033];
+    box-shadow: 0 7px 0 #111827, 0 24px 52px rgba(32, 22, 20, 0.34);
+    transform: rotate(-1.5deg);
+  }
+
+  .completion-banner.is-pulsing {
+    animation: completion-pop 820ms cubic-bezier(0.18, 1.28, 0.34, 1);
+  }
+
+  .completion-kicker {
+    @apply mx-auto mb-2 inline-block rounded-sm border border-[#111827] bg-[#ffd55f] px-2 py-1 text-[0.62rem] font-black leading-none tracking-[0.16em];
+    box-shadow: 0 2px 0 #111827;
+  }
+
+  .completion-banner h2 {
+    @apply text-5xl font-black leading-none text-[#ff4e3d];
+    text-shadow: 3px 3px 0 #111827;
+  }
+
+  .completion-copy {
+    @apply mt-2 text-sm font-black uppercase leading-tight text-[#324668];
+  }
+
+  .completion-actions {
+    @apply mt-4 flex flex-wrap items-center justify-center gap-3;
+  }
+
+  .completion-continue-button {
+    @apply flex h-12 items-center justify-center rounded-md border-2 border-[#111827] bg-[#ffd55f] px-5 text-sm font-black text-[#172033] transition duration-150 hover:-translate-y-0.5 hover:bg-[#ffe88f] focus:outline-none focus:ring-2 focus:ring-[#39a9e0];
+    box-shadow: 0 4px 0 #111827;
+  }
+
+  .completion-reset-button {
+    @apply flex h-12 items-center justify-center gap-2 rounded-md border-2 border-[#111827] bg-[#39a9e0] px-5 text-sm font-black text-white transition duration-150 hover:-translate-y-0.5 hover:bg-[#238fc4] focus:outline-none focus:ring-2 focus:ring-[#ffd55f];
+    box-shadow: 0 4px 0 #111827;
+  }
+
+  .screen-complete-flash {
+    @apply pointer-events-none absolute inset-0 z-20;
+    background:
+      radial-gradient(circle at 50% 48%, rgba(255, 255, 255, 0.84), rgba(255, 213, 95, 0.28) 30%, transparent 62%),
+      rgba(255, 245, 194, 0.18);
+    animation: completion-flash 850ms ease-out forwards;
+  }
+
+  .comic-layer {
+    @apply pointer-events-none absolute inset-0 z-[5] overflow-hidden;
+  }
+
+  .comic-bubble,
+  .comic-burst {
+    @apply absolute rounded-full border-2 border-[#111827] bg-white px-3 py-1 text-sm font-black text-[#172033];
+    box-shadow: 3px 3px 0 #111827;
+  }
+
+  .bubble-left {
+    left: min(20vw, 190px);
+    top: 21vh;
+    transform: rotate(-13deg);
+  }
+
+  .bubble-top {
+    left: min(28vw, 280px);
+    top: 13vh;
+    transform: rotate(8deg);
+  }
+
+  .comic-burst {
+    left: calc(50% + 68px);
+    top: 27vh;
+    background: #fbd24d;
+    color: #af3030;
+    transform: rotate(-6deg);
+    clip-path: polygon(
+      50% 0%,
+      61% 27%,
+      91% 10%,
+      75% 39%,
+      100% 50%,
+      74% 60%,
+      91% 91%,
+      59% 73%,
+      50% 100%,
+      39% 72%,
+      9% 90%,
+      25% 61%,
+      0% 50%,
+      27% 39%,
+      10% 9%,
+      40% 27%
+    );
+  }
+
+  @keyframes muzzle-flash {
+    0% {
+      opacity: 0;
+      transform: scale(0.5) rotate(0deg);
+    }
+    20% {
+      opacity: 1;
+      transform: scale(1.25) rotate(15deg);
+    }
+    100% {
+      opacity: 0;
+      transform: scale(0.2) rotate(40deg);
+    }
+  }
+
+  @keyframes muzzle-tracer {
+    0% {
+      opacity: 0;
+      transform: translateX(0) rotate(var(--tracer-angle)) scaleX(0.2);
+    }
+    22% {
+      opacity: 0.82;
+      transform: translateX(-24px) rotate(var(--tracer-angle)) scaleX(1);
+    }
+    100% {
+      opacity: 0;
+      transform: translateX(var(--tracer-travel)) rotate(var(--tracer-angle)) scaleX(0.25);
+    }
+  }
+
+  @keyframes completion-pop {
+    0% {
+      opacity: 0;
+      transform: rotate(-4deg) scale(0.72);
+    }
+    38% {
+      opacity: 1;
+      transform: rotate(2deg) scale(1.08);
+    }
+    100% {
+      opacity: 1;
+      transform: rotate(-1.5deg) scale(1);
+    }
+  }
+
+  @keyframes completion-flash {
+    0% {
+      opacity: 0;
+    }
+    20% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+
+}
+
+@media (max-width: 640px) {
+  .stage-strip {
+    left: 0.75rem;
+    top: 0.75rem;
+    padding: 0.45rem 0.55rem;
+    max-width: min(22rem, calc(100vw - 6.2rem));
+    gap: 0.45rem;
+  }
+
+  .stage-name {
+    font-size: 0.98rem;
+  }
+
+  .hud-icon-button {
+    width: 2.15rem;
+    height: 2.15rem;
+  }
+
+  .refresh-button {
+    width: 2.35rem;
+    height: 2.35rem;
+  }
+
+  .camera-nudge-controls {
+    left: 0.75rem;
+    top: 4.85rem;
+    gap: 0.35rem;
+  }
+
+  .camera-nudge-button,
+  .camera-home-button {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+
+  .part-damage-panel {
+    left: 0.75rem;
+    top: 7.65rem;
+    width: min(11.5rem, calc(100vw - 6.2rem));
+    padding: 0.4rem;
+  }
+
+  .part-damage-header {
+    margin-bottom: 0.35rem;
+    padding: 0.35rem 0.45rem;
+  }
+
+  .part-damage-header span {
+    font-size: 0.54rem;
+    letter-spacing: 0.1em;
+  }
+
+  .part-damage-list {
+    gap: 0.28rem;
+  }
+
+  .part-damage-row {
+    grid-template-columns: 2.55rem minmax(0, 1fr) 1.75rem;
+    gap: 0.35rem;
+  }
+
+  .part-name,
+  .part-percent {
+    font-size: 0.55rem;
+  }
+
+  .part-meter {
+    height: 0.56rem;
+  }
+
+  .reticle {
+    width: 2rem;
+    height: 2rem;
+  }
+
+  .fps-weapon {
+    width: 15rem;
+    height: 10rem;
+    bottom: 4.75rem;
+    transform: translateX(-45%) rotate(-7deg) scale(0.78);
+  }
+
+  .outfit-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .outfit-card {
+    min-height: 4.3rem;
+  }
+
+  .outfit-preview {
+    height: 1.35rem;
+  }
+
+  .tool-sidebar {
+    top: 0.75rem;
+    right: 0.75rem;
+    height: auto;
+    width: 4.6rem;
+    padding: 0.35rem;
+    gap: 0.38rem;
+  }
+
+  .tool-title,
+  .mini-map {
+    display: none;
+  }
+
+  .tool-list {
+    gap: 0.38rem;
+    min-height: 0;
+    overflow-y: auto;
+    padding-right: 0.1rem;
+  }
+
+  .tool-card {
+    min-height: 3.05rem;
+    padding: 0.25rem;
+    justify-content: center;
+    gap: 0.35rem;
+  }
+
+  .tool-title {
+    font-size: 0.68rem;
+    line-height: 0.82rem;
+    padding: 0.35rem 0.25rem;
+  }
+
+  .tool-icon {
+    width: 2.55rem;
+    height: 2.55rem;
+  }
+
+  .tool-copy {
+    display: none;
+  }
+
+  .tool-name {
+    font-size: 0.62rem;
+  }
+
+  .tool-desc {
+    font-size: 0.48rem;
+  }
+
+  .customize-button {
+    display: block;
+    min-height: 2.45rem;
+    padding-inline: 0.2rem;
+    font-size: 0.46rem;
+  }
+
+  .tool-key {
+    right: -0.25rem;
+    top: -0.25rem;
+  }
+
+  .side-progress {
+    position: fixed;
+    left: 0.75rem;
+    right: 0.75rem;
+    bottom: 0.75rem;
+  }
+
+  .completion-overlay {
+    align-items: flex-end;
+    padding: 0.75rem 0.75rem 5.1rem;
+  }
+
+  .completion-banner {
+    width: min(100%, 20rem);
+    padding: 0.8rem;
+  }
+
+  .completion-banner h2 {
+    font-size: 2.35rem;
+  }
+
+  .completion-kicker {
+    font-size: 0.5rem;
+    letter-spacing: 0.12em;
+  }
+
+  .completion-copy {
+    font-size: 0.68rem;
+  }
+
+  .completion-actions {
+    margin-top: 0.65rem;
+    gap: 0.45rem;
+  }
+
+  .completion-continue-button,
+  .completion-reset-button {
+    min-height: 2.55rem;
+    height: auto;
+    font-size: 0.72rem;
+    padding-inline: 0.75rem;
+  }
+
+  .comic-bubble,
+  .comic-burst {
+    font-size: 0.68rem;
+    padding: 0.2rem 0.5rem;
+  }
+
+  .bubble-left {
+    left: 1.1rem;
+    top: 10rem;
+  }
+
+  .bubble-top {
+    left: 6.8rem;
+    top: 7.6rem;
+  }
+
+  .comic-burst {
+    left: 58vw;
+    top: 12.5rem;
+  }
+
+}
